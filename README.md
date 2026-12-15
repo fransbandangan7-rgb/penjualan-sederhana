@@ -2,7 +2,13 @@
 
 Final Project Pemrograman Web — aplikasi pencatatan penjualan dinamis yang terhubung ke database dan dapat diakses online.
 
-**Pembuat:** Frans Bandangan (NIM E0225307), Statistika, Universitas Sulawesi Barat
+**Pembuat:** **Anggota kelompok:**
+
+- Frans Bandangan (NIM E0225307)
+- Nurmaulinda (NIM E0225010)
+- Salman (NIM E0225308)
+
+Statistika, Universitas Sulawesi Barat
 
 **Link web:** https://penjualan-sederhana.vercel.app
 
