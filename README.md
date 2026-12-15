@@ -4,7 +4,7 @@ Final Project Pemrograman Web — aplikasi pencatatan penjualan dinamis yang ter
 
 **Pembuat:** Frans Bandangan (NIM E0225307), Statistika, Universitas Sulawesi Barat
 
-**Link web:** https://GANTI-DENGAN-LINK-VERCEL-ANDA.vercel.app
+**Link web:** https://penjualan-sederhana.vercel.app
 
 ## Fitur
 
