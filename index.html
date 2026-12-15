@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikasi Penjualan Sederhana</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f7f4ee;--card:#fffdf9;--text:#232733;--muted:#7a7f8c;--gold:#a8834a;--gold2:#d8bd8a;--ink:#1f2937;--line:#e9e2d4;--danger:#b4443a;--ok:#4f7a5a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--card:#1b1e26;--text:#ece7dc;--muted:#9a9a9f;--gold:#d4b073;--gold2:#8a6d3e;--ink:#ece7dc;--line:#2c303b;--danger:#e0786d;--ok:#8cbf98;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161c;--card:#1b1e26;--text:#ece7dc;--muted:#9a9a9f;--gold:#d4b073;--gold2:#8a6d3e;--ink:#ece7dc;--line:#2c303b;--danger:#e0786d;--ok:#8cbf98;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.serif,h1,h2,.stat b{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif}
+header{text-align:center;padding:44px 16px 28px;position:relative}
+header small{letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-size:.72rem;font-weight:600}
+header h1{margin:8px 0 6px;font-size:clamp(2rem,6vw,3rem);font-weight:600;color:var(--ink);letter-spacing:.01em}
+header p{margin:0 auto;max-width:480px;color:var(--muted);font-size:.95rem}
+header i{display:block;width:64px;height:1px;background:var(--gold);margin:20px auto 0}
+#tema{position:absolute;top:14px;right:16px;padding:7px 12px;font-size:.78rem}
+main{max-width:1060px;margin:0 auto;padding:0 16px 40px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;box-shadow:0 1px 2px rgba(60,45,20,.04),0 8px 24px rgba(60,45,20,.04)}
+h2{margin:0 0 16px;font-size:1.45rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+h3{margin:18px 0 4px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:6px;padding:16px 18px}
+.stat small{color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.stat b{display:block;font-size:1.65rem;font-weight:600;color:var(--ink);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:780px){.grid2{grid-template-columns:1fr}}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .full{grid-column:1/-1}
+label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text);font:inherit;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,131,74,.18)}
+button{padding:11px 18px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--card);font:inherit;font-weight:500;letter-spacing:.04em;cursor:pointer;transition:transform .15s,opacity .2s}
+button:hover{opacity:.88}button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:transparent;color:var(--text);border-color:var(--line)}
+button.sec:hover{border-color:var(--gold);color:var(--gold);opacity:1}
+button.alt{background:transparent;color:var(--danger);border:1px solid transparent;padding:3px 10px;font-size:.8rem}
+button.alt:hover{border-color:var(--danger)}
+button.edit{background:transparent;color:var(--gold);border:1px solid transparent;padding:3px 10px;font-size:.8rem}
+button.edit:hover{border-color:var(--gold)}
+#info{font-size:.82rem;color:var(--muted)}
+#err{color:var(--danger);font-size:.85rem;min-height:1.2em}
+#status{font-size:.85rem;color:var(--muted);text-align:center;min-height:1.3em}
+#status.error{color:var(--danger)}
+.editmode{border-color:var(--gold)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:820px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--gold)}
+tbody tr:hover{background:rgba(168,131,74,.06)}
+td:nth-child(7){font-weight:600;color:var(--ink)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select{flex:1;min-width:140px}
+.bar{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:12px;margin:12px 0;font-size:.86rem}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{background:var(--line);height:4px;border-radius:2px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:2px;transition:width .5s}
+.badge{border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:1px 9px;font-size:.74rem}
+.empty{color:var(--muted);text-align:center;padding:22px;font-style:italic}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:0 16px 28px;letter-spacing:.06em;line-height:1.8}
+footer b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <button class="sec" id="tema" type="button">Mode gelap</button>
+  <small>Pemrograman Web · Statistika</small>
+  <h1>Penjualan Sederhana</h1>
+  <p>Catat transaksi, hitung diskon otomatis, dan pantau rekap penjualan dalam satu halaman.</p>
+  <i></i>
+</header>
+<main>
+  <div id="status" role="status"></div>
+  <section class="stats" id="stats"></section>
+
+  <div class="grid2">
+    <section class="card" id="kartuForm">
+      <h2 id="judulForm">Transaksi Baru</h2>
+      <form id="form">
+        <div class="full"><label for="nama">Nama barang</label><input id="nama" maxlength="100" placeholder="mis. Kopi Susu"></div>
+        <div><label for="kategori">Kategori</label>
+          <select id="kategori"><option>Makanan</option><option>Minuman</option><option>Alat Tulis</option><option>Lainnya</option></select></div>
+        <div><label for="harga">Harga satuan (Rp)</label><input id="harga" type="number" min="0" placeholder="15000"></div>
+        <div><label for="jumlah">Jumlah</label><input id="jumlah" type="number" min="1" value="1"></div>
+        <div style="align-self:end;display:flex;gap:8px">
+          <button type="submit" id="btnSimpan" style="flex:1">Simpan</button>
+          <button type="button" class="sec" id="btnBatal" style="display:none">Batal</button>
+        </div>
+        <div class="full" id="err"></div>
+        <div class="full" id="info">Diskon: beli ≥5 mendapat 5%, beli ≥10 mendapat 10%.</div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Rekap</h2>
+      <h3 style="margin-top:0">Per barang</h3>
+      <div id="rekap"></div>
+      <h3>Per kategori</h3>
+      <div id="rekapKat"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Daftar Transaksi</h2>
+    <div class="tools">
+      <input id="cari" placeholder="Cari nama barang…">
+      <select id="filter"><option value="">Semua kategori</option><option>Makanan</option><option>Minuman</option><option>Alat Tulis</option><option>Lainnya</option></select>
+      <button class="sec" id="csv" type="button">Ekspor CSV</button>
+      <button class="sec" id="contoh" type="button">Data contoh</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr>
+        <th>No</th>
+        <th data-sort="nama">Barang <span class="arrow"></span></th>
+        <th data-sort="kategori">Kategori <span class="arrow"></span></th>
+        <th data-sort="harga">Harga <span class="arrow"></span></th>
+        <th data-sort="jumlah">Jml <span class="arrow"></span></th>
+        <th data-sort="diskon">Diskon <span class="arrow"></span></th>
+        <th data-sort="total">Total <span class="arrow"></span></th>
+        <th data-sort="created_at">Tanggal <span class="arrow"></span></th>
+        <th></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer>
+  <b>Frans Bandangan</b> · NIM E0225307 · Statistika · Universitas Sulawesi Barat<br>
+  HTML · CSS · JavaScript · Supabase · GitHub · Vercel
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== KONFIGURASI SUPABASE (isi dengan milik Anda) =====
+// Ambil di Supabase: Project Settings > API (Project URL dan anon public key).
+// JANGAN memakai service_role key di sini.
+var SUPABASE_URL = "https://jgapghziwerosrjaptbe.supabase.co";
+var SUPABASE_KEY = "sb_publishable_5v1FSsZaxZfuKrDIte3NyQ_i4PckLrr";
+
+var db = null;
+var terkonfigurasi = SUPABASE_URL.indexOf("ISI_") === -1 && SUPABASE_KEY.indexOf("ISI_") === -1;
+if (terkonfigurasi && window.supabase) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+// ===== State =====
+var transaksi = [];
+var idEdit = null;      // null = mode tambah, angka = mode edit
+var sortKey = "";
+var sortAsc = true;
+var sedangProses = false;
+
+function $(id){ return document.getElementById(id); }
+function rp(n){ return "Rp" + Math.round(n).toLocaleString("id-ID"); }
+function setStatus(pesan, error){
+  var s = $("status");
+  s.textContent = pesan || "";
+  s.className = error ? "error" : "";
+}
+function tanggal(iso){
+  if (!iso) return "–";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "–";
+  return d.toLocaleDateString("id-ID", {day:"2-digit", month:"short", year:"numeric"}) + " " +
+         d.toLocaleTimeString("id-ID", {hour:"2-digit", minute:"2-digit"});
+}
+
+// Fitur 1: hitung diskon (percabangan if-else)
+function hitungDiskon(jumlah){
+  var persen;
+  if (jumlah >= 10) { persen = 10; }
+  else if (jumlah >= 5) { persen = 5; }
+  else { persen = 0; }
+  return persen;
+}
+
+// ===== Akses database (Supabase) =====
+async function muat(){
+  if (!db){
+    setStatus("Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_KEY di bagian script.", true);
+    render();
+    return;
+  }
+  setStatus("Memuat data…");
+  try{
+    var res = await db.from("transaksi").select("*").order("id", {ascending:true});
+    if (res.error){ setStatus("Gagal memuat: " + res.error.message, true); return; }
+    transaksi = res.data || [];
+    for (var i = 0; i < transaksi.length; i++){
+      transaksi[i].harga = Number(transaksi[i].harga);
+      transaksi[i].total = Number(transaksi[i].total);
+    }
+    setStatus("");
+    render();
+  }catch(e){
+    setStatus("Gagal memuat: periksa koneksi internet Anda.", true);
+  }
+}
+
+function bangunData(nama, kategori, harga, jumlah){
+  var persen = hitungDiskon(jumlah);
+  var total = harga * jumlah * (1 - persen/100);
+  return {nama:nama, kategori:kategori, harga:harga, jumlah:jumlah, diskon:persen, total:total};
+}
+
+// Fitur 2: tambah, ubah, hapus
+async function simpanData(nama, kategori, harga, jumlah){
+  if (!db){ $("err").textContent = "Supabase belum dikonfigurasi."; return; }
+  var data = bangunData(nama, kategori, harga, jumlah);
+  sedangProses = true; $("btnSimpan").disabled = true;
+  try{
+    var res;
+    if (idEdit === null){ res = await db.from("transaksi").insert(data); }
+    else { res = await db.from("transaksi").update(data).eq("id", idEdit); }
+    if (res.error){ $("err").textContent = "Gagal menyimpan: " + res.error.message; return; }
+    $("err").textContent = "";
+    keluarModeEdit();
+    await muat();
+  }catch(e){
+    $("err").textContent = "Gagal menyimpan: periksa koneksi internet Anda.";
+  }finally{
+    sedangProses = false; $("btnSimpan").disabled = false;
+  }
+}
+
+async function hapus(id){
+  if (!db) return;
+  try{
+    var res = await db.from("transaksi").delete().eq("id", id);
+    if (res.error){ setStatus("Gagal menghapus: " + res.error.message, true); return; }
+    if (idEdit === id) keluarModeEdit();
+    await muat();
+  }catch(e){
+    setStatus("Gagal menghapus: periksa koneksi internet Anda.", true);
+  }
+}
+
+// ===== Mode edit =====
+function masukModeEdit(id){
+  var t = null;
+  for (var i = 0; i < transaksi.length; i++){ if (transaksi[i].id === id){ t = transaksi[i]; break; } }
+  if (!t) return;
+  idEdit = id;
+  $("nama").value = t.nama;
+  $("kategori").value = t.kategori;
+  $("harga").value = t.harga;
+  $("jumlah").value = t.jumlah;
+  $("judulForm").textContent = "Edit Transaksi";
+  $("btnSimpan").textContent = "Perbarui";
+  $("btnBatal").style.display = "";
+  $("kartuForm").classList.add("editmode");
+  $("err").textContent = "";
+  $("kartuForm").scrollIntoView({behavior:"smooth", block:"center"});
+  $("nama").focus();
+}
+function keluarModeEdit(){
+  idEdit = null;
+  $("nama").value = ""; $("harga").value = ""; $("jumlah").value = 1;
+  $("judulForm").textContent = "Transaksi Baru";
+  $("btnSimpan").textContent = "Simpan";
+  $("btnBatal").style.display = "none";
+  $("kartuForm").classList.remove("editmode");
+}
+
+// ===== Tampilan =====
+function dataTampil(){
+  var kata = $("cari").value.toLowerCase().trim();
+  var kat = $("filter").value;
+  var hasil = [];
+  for (var i = 0; i < transaksi.length; i++){
+    var t = transaksi[i];
+    if (kat !== "" && t.kategori !== kat) continue;
+    if (kata !== "" && t.nama.toLowerCase().indexOf(kata) === -1) continue;
+    hasil.push(t);
+  }
+  if (sortKey !== ""){
+    hasil.sort(function(a, b){
+      var x = a[sortKey], y = b[sortKey];
+      if (typeof x === "string") { x = x.toLowerCase(); y = String(y).toLowerCase(); }
+      if (x < y) return sortAsc ? -1 : 1;
+      if (x > y) return sortAsc ? 1 : -1;
+      return 0;
+    });
+  }
+  return hasil;
+}
+
+function gambarBar(wadah, peta, maksItem){
+  var kunci = Object.keys(peta).sort(function(a, b){ return peta[b].total - peta[a].total; });
+  wadah.innerHTML = "";
+  if (kunci.length === 0){ wadah.innerHTML = '<div class="empty">Belum ada data.</div>'; return; }
+  var puncak = peta[kunci[0]].total || 1;
+  for (var r = 0; r < kunci.length && r < maksItem; r++){
+    var row = document.createElement("div"); row.className = "bar";
+    row.innerHTML = '<span></span><div class="track"><div class="fill"></div></div><span></span>';
+    row.children[0].textContent = peta[kunci[r]].label;
+    row.children[1].children[0].style.width = (peta[kunci[r]].total / puncak * 100) + "%";
+    row.children[2].textContent = rp(peta[kunci[r]].total);
+    wadah.appendChild(row);
+  }
+}
+
+// Fitur 3: tabel, ringkasan, rekap (perulangan for)
+function render(){
+  var tampilData = dataTampil();
+  var tb = $("tbody");
+  tb.innerHTML = "";
+
+  for (var i = 0; i < tampilData.length; i++){
+    var t = tampilData[i];
+    var tr = document.createElement("tr");
+    var cells = [i+1, t.nama, t.kategori, rp(t.harga), t.jumlah, null, rp(t.total), tanggal(t.created_at)];
+    for (var c = 0; c < cells.length; c++){
+      var td = document.createElement("td");
+      if (c === 5){
+        if (t.diskon > 0){ var b = document.createElement("span"); b.className = "badge"; b.textContent = t.diskon + "%"; td.appendChild(b); }
+        else { td.textContent = "–"; }
+      } else { td.textContent = cells[c]; }
+      tr.appendChild(td);
+    }
+    var tdx = document.createElement("td");
+    var be = document.createElement("button"); be.className = "edit"; be.type = "button";
+    be.textContent = "Edit"; be.setAttribute("data-aksi", "edit"); be.setAttribute("data-id", t.id);
+    var bh = document.createElement("button"); bh.className = "alt"; bh.type = "button";
+    bh.textContent = "Hapus"; bh.setAttribute("data-aksi", "hapus"); bh.setAttribute("data-id", t.id);
+    tdx.appendChild(be); tdx.appendChild(bh); tr.appendChild(tdx);
+    tb.appendChild(tr);
+  }
+  if (tampilData.length === 0){
+    tb.innerHTML = '<tr><td colspan="9" class="empty">Belum ada transaksi yang cocok.</td></tr>';
+  }
+
+  // indikator urutan pada judul kolom
+  var ths = document.querySelectorAll("th[data-sort]");
+  for (var h = 0; h < ths.length; h++){
+    var panah = ths[h].querySelector(".arrow");
+    panah.textContent = ths[h].getAttribute("data-sort") === sortKey ? (sortAsc ? "▲" : "▼") : "";
+  }
+
+  // statistik (seluruh data)
+  var totalPendapatan = 0, totalItem = 0, n = transaksi.length, maks = 0;
+  for (var j = 0; j < n; j++){
+    totalPendapatan += transaksi[j].total;
+    totalItem += transaksi[j].jumlah;
+    if (transaksi[j].total > maks) maks = transaksi[j].total;
+  }
+  var rata = n > 0 ? totalPendapatan / n : 0;
+  var data = [["Total pendapatan", rp(totalPendapatan)],["Transaksi", n],["Barang terjual", totalItem],["Rata-rata", rp(rata)],["Terbesar", rp(maks)]];
+  var st = $("stats"); st.innerHTML = "";
+  for (var s = 0; s < data.length; s++){
+    var d = document.createElement("div"); d.className = "stat";
+    d.innerHTML = "<small></small><b></b>";
+    d.children[0].textContent = data[s][0]; d.children[1].textContent = data[s][1];
+    st.appendChild(d);
+  }
+
+  // rekap per barang (huruf besar/kecil dianggap sama) dan per kategori
+  var rekapBarang = {}, rekapKat = {};
+  for (var m = 0; m < n; m++){
+    var nm = transaksi[m].nama.trim();
+    var kb = nm.toLowerCase();
+    if (!rekapBarang[kb]) rekapBarang[kb] = {label:nm, total:0};
+    rekapBarang[kb].total += transaksi[m].total;
+    var kk = transaksi[m].kategori || "Lainnya";
+    if (!rekapKat[kk]) rekapKat[kk] = {label:kk, total:0};
+    rekapKat[kk].total += transaksi[m].total;
+  }
+  gambarBar($("rekap"), rekapBarang, 6);
+  gambarBar($("rekapKat"), rekapKat, 6);
+}
+
+// ===== Ekspor CSV =====
+function amanCsv(v){
+  var s = String(v);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;   // cegah formula injection di Excel
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function eksporCsv(){
+  var tampilData = dataTampil();
+  if (tampilData.length === 0){ setStatus("Tidak ada data untuk diekspor.", true); return; }
+  var baris = [["No","Barang","Kategori","Harga","Jumlah","Diskon (%)","Total","Tanggal"].join(",")];
+  for (var i = 0; i < tampilData.length; i++){
+    var t = tampilData[i];
+    baris.push([i+1, amanCsv(t.nama), amanCsv(t.kategori), t.harga, t.jumlah, t.diskon, t.total, amanCsv(tanggal(t.created_at))].join(","));
+  }
+  var blob = new Blob(["\uFEFF" + baris.join("\r\n")], {type:"text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "penjualan.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  setStatus("");
+}
+
+// ===== Event =====
+$("form").addEventListener("submit", function(e){
+  e.preventDefault();
+  if (sedangProses) return;
+  var nama = $("nama").value.trim();
+  var kategori = $("kategori").value;
+  var harga = Number($("harga").value);
+  var jumlah = parseInt($("jumlah").value, 10);
+  var err = $("err");
+  if (nama === ""){ err.textContent = "Nama barang wajib diisi."; return; }
+  if (!(harga > 0)){ err.textContent = "Harga harus lebih dari 0."; return; }
+  if (!(jumlah >= 1)){ err.textContent = "Jumlah minimal 1."; return; }
+  err.textContent = "";
+  simpanData(nama, kategori, harga, jumlah);
+});
+$("btnBatal").onclick = function(){ keluarModeEdit(); $("err").textContent = ""; };
+$("cari").addEventListener("input", render);
+$("filter").addEventListener("change", render);
+$("csv").onclick = eksporCsv;
+
+// Urutkan saat judul kolom diklik
+document.querySelector("thead").addEventListener("click", function(e){
+  var th = e.target.closest("th[data-sort]");
+  if (!th) return;
+  var k = th.getAttribute("data-sort");
+  if (sortKey === k){ sortAsc = !sortAsc; } else { sortKey = k; sortAsc = true; }
+  render();
+});
+
+// Edit / hapus per baris (event delegation). Hapus perlu klik 2x (tanpa confirm()).
+var hapusTimer = null, hapusTombol = null;
+$("tbody").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-aksi]");
+  if (!b) return;
+  var id = Number(b.getAttribute("data-id"));
+  if (b.getAttribute("data-aksi") === "edit"){ masukModeEdit(id); return; }
+  if (hapusTombol === b){
+    clearTimeout(hapusTimer); hapusTombol = null;
+    hapus(id);
+  } else {
+    if (hapusTombol){ hapusTombol.textContent = "Hapus"; }
+    clearTimeout(hapusTimer);
+    hapusTombol = b; b.textContent = "Yakin?";
+    hapusTimer = setTimeout(function(){ if (hapusTombol){ hapusTombol.textContent = "Hapus"; hapusTombol = null; } }, 3000);
+  }
+});
+
+// Data contoh (satu kali insert untuk banyak baris)
+$("contoh").onclick = async function(){
+  if (!db){ setStatus("Supabase belum dikonfigurasi.", true); return; }
+  var contoh = [["Kopi Susu","Minuman",18000,3],["Roti Bakar","Makanan",15000,6],["Buku Tulis","Alat Tulis",5000,12],["Teh Botol","Minuman",6000,10],["Pulpen","Alat Tulis",3000,5]];
+  var rows = [];
+  for (var i = 0; i < contoh.length; i++){ var c = contoh[i]; rows.push(bangunData(c[0], c[1], c[2], c[3])); }
+  this.disabled = true;
+  try{
+    var res = await db.from("transaksi").insert(rows);
+    if (res.error){ setStatus("Gagal menambah data contoh: " + res.error.message, true); }
+    else { await muat(); }
+  }catch(e){
+    setStatus("Gagal menambah data contoh: periksa koneksi internet Anda.", true);
+  }
+  this.disabled = false;
+};
+
+// Mode gelap / terang
+function efektifGelap(){
+  var t = document.documentElement.getAttribute("data-theme");
+  if (t) return t === "dark";
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function labelTema(){ $("tema").textContent = efektifGelap() ? "Mode terang" : "Mode gelap"; }
+$("tema").onclick = function(){
+  var baru = efektifGelap() ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", baru);
+  try{ localStorage.setItem("tema_penjualan", baru); }catch(e){}
+  labelTema();
+};
+try{ var tersimpan = localStorage.getItem("tema_penjualan"); if (tersimpan){ document.documentElement.setAttribute("data-theme", tersimpan); } }catch(e){}
+labelTema();
+
+muat();
+</script>
+</body>
+</html>
