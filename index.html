@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikasi Penjualan Sederhana</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button class="sec" id="tema" type="button">Mode gelap</button>
+  <small>Pemrograman Web · Statistika</small>
+  <h1>Penjualan Sederhana</h1>
+  <p>Catat transaksi, hitung diskon otomatis, dan pantau rekap penjualan dalam satu halaman.</p>
+  <i></i>
+</header>
+<main>
+  <div id="status" role="status"></div>
+  <section class="stats" id="stats"></section>
+
+  <div class="grid2">
+    <section class="card" id="kartuForm">
+      <h2 id="judulForm">Transaksi Baru</h2>
+      <form id="form">
+        <div class="full"><label for="nama">Nama barang</label><input id="nama" maxlength="100" placeholder="mis. Kopi Susu"></div>
+        <div><label for="kategori">Kategori</label>
+          <select id="kategori"><option>Makanan</option><option>Minuman</option><option>Alat Tulis</option><option>Lainnya</option></select></div>
+        <div><label for="harga">Harga satuan (Rp)</label><input id="harga" type="number" min="0" placeholder="15000"></div>
+        <div><label for="jumlah">Jumlah</label><input id="jumlah" type="number" min="1" value="1"></div>
+        <div style="align-self:end;display:flex;gap:8px">
+          <button type="submit" id="btnSimpan" style="flex:1">Simpan</button>
+          <button type="button" class="sec" id="btnBatal" style="display:none">Batal</button>
+        </div>
+        <div class="full" id="err"></div>
+        <div class="full" id="info">Diskon: beli ≥5 mendapat 5%, beli ≥10 mendapat 10%.</div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Rekap</h2>
+      <h3 style="margin-top:0">Per barang</h3>
+      <div id="rekap"></div>
+      <h3>Per kategori</h3>
+      <div id="rekapKat"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Daftar Transaksi</h2>
+    <div class="tools">
+      <input id="cari" placeholder="Cari nama barang…">
+      <select id="filter"><option value="">Semua kategori</option><option>Makanan</option><option>Minuman</option><option>Alat Tulis</option><option>Lainnya</option></select>
+      <button class="sec" id="csv" type="button">Ekspor CSV</button>
+      <button class="sec" id="contoh" type="button">Data contoh</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr>
+        <th>No</th>
+        <th data-sort="nama">Barang <span class="arrow"></span></th>
+        <th data-sort="kategori">Kategori <span class="arrow"></span></th>
+        <th data-sort="harga">Harga <span class="arrow"></span></th>
+        <th data-sort="jumlah">Jml <span class="arrow"></span></th>
+        <th data-sort="diskon">Diskon <span class="arrow"></span></th>
+        <th data-sort="total">Total <span class="arrow"></span></th>
+        <th data-sort="created_at">Tanggal <span class="arrow"></span></th>
+        <th></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer>
+  <b>Frans Bandangan</b> (E0225307) · <b>Nurmaulinda</b> (E0225010) · <b>Salman</b> (E0225308)<br>Statistika · Universitas Sulawesi Barat<br>
+  HTML · CSS · JavaScript · Supabase · GitHub · Vercel
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
